@@ -1,4 +1,4 @@
-name: Build DPLHook from ZIP (Release Win32)
+name: Build DPLHook from ZIP
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Find and Build DPLHook.sln (Release | Win32)
+      - name: Inspect solution configurations
         shell: pwsh
         run: |
           $sln = Get-ChildItem -Path "./extracted" -Recurse -Filter "DPLHook.sln" | Select-Object -First 1
@@ -33,7 +33,14 @@ jobs:
             Write-Error "DPLHook.sln non trovato dentro lo ZIP."
             exit 1
           }
-          msbuild $sln.FullName /p:Configuration=Release /p:Platform=Win32 /t:Rebuild /m
+          Write-Host "=== Contenuto DPLHook.sln ==="
+          Get-Content $sln.FullName
+
+      - name: Build DPLHook.sln
+        shell: pwsh
+        run: |
+          $sln = Get-ChildItem -Path "./extracted" -Recurse -Filter "DPLHook.sln" | Select-Object -First 1
+          msbuild $sln.FullName /p:Configuration=Release /p:Platform=x86 /t:Rebuild /m
 
       - name: Locate built DPLHook.asi
         id: find_asi
